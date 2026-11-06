@@ -48,7 +48,7 @@ AI converts user questions into SQL queries. Besides, in terms of AI limits or r
 | S6: Locations | No | SQL filtering |
 
 
-## PART THREE: Questions
+## PART THREE: Golden Questions
 
 | Index | Question | Expected Answer |
 |---|---|---|
