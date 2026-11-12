@@ -6,6 +6,7 @@ function App() {
   const [state, setState] = useState('ME')
   const [states, setStates] = useState([])
   const [hospitals, setHospitals] = useState([])
+  const [unratedHospitals, setUnratedHospitals] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -36,7 +37,10 @@ function App() {
         }
         return response.json()
       })
-      .then(data => setHospitals(data.hospitals))
+      .then(data => {
+        setHospitals(data.hospitals)
+        setUnratedHospitals(data.unrated_hospitals || [])
+      })
       .catch(err => setError(err.message))
       .finally(() => setLoading(false))
   }, [page, state])
@@ -122,6 +126,38 @@ function App() {
               ))}
             </tbody>
           </table>
+
+          {page === 'ratings' && (
+            <>
+              <h2>Maine Hospitals Without Ratings</h2>
+              <p>Hospitals without an overall star rating: {unratedHospitals.length}</p>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hospital Name</th>
+                    <th>City</th>
+                    <th>CMS Footnote</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {unratedHospitals.map(hospital => (
+                    <tr key={hospital.facility_name}>
+                      <td>{hospital.facility_name}</td>
+                      <td>{hospital.city}</td>
+                      <td>
+                        {{
+                          '5': 'Results are not available for this reporting period.',
+                          '16': 'There are too few measures or measure groups reported to calculate a star rating or measure group score.',
+                          '19': 'Data are shown only for hospitals that participate in the Inpatient Quality Reporting (IQR) and Outpatient Quality Reporting (OQR) programs.'
+                        }[hospital.rating_footnote] || 'Reason not available'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
         </>
       )}
     </main>

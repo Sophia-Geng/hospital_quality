@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, HTTPException
+from fastapi import FastAPI, HTTPException
 from psycopg.rows import dict_row
 from backend.database import get_connection
 
@@ -28,38 +28,20 @@ def get_five_star_hospitals():
 
             hospitals = cursor.fetchall()
 
-    return {
-        "count": len(hospitals),
-        "hospitals": hospitals
-    }
-
-
-@app.get("/api/hospitals/locations")
-def get_hospital_locations(state: str = "ME"):
-    state = state.strip().upper()
-
-    if len(state) != 2 or not state.isalpha():
-        raise HTTPException(
-            status_code=400,
-            detail="Please enter a valid two-letter state code"
-        )
-
-    with get_connection() as conn:
-        with conn.cursor(row_factory=dict_row) as cursor:
             cursor.execute("""
-                SELECT facility_id, facility_name, address,
-                       city, state, zip_code
+                SELECT facility_name, city, state, rating_footnote
                 FROM hospitals
-                WHERE state = %s
-                ORDER BY city, facility_name
-            """, (state,))
+                WHERE state = 'ME' AND overall_rating IS NULL
+                ORDER BY facility_name
+            """)
 
-            hospitals = cursor.fetchall()
+            unrated_hospitals = cursor.fetchall()
 
     return {
-        "state": state,
         "count": len(hospitals),
-        "hospitals": hospitals
+        "hospitals": hospitals,
+        "unrated_count": len(unrated_hospitals),
+        "unrated_hospitals": unrated_hospitals
     }
 
 
