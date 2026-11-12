@@ -18,5 +18,15 @@ class TestHospitalRatings(unittest.TestCase):
         )
 
 
+
+    def test_maine_unrated_hospitals(self):
+        result = get_five_star_hospitals()
+
+        self.assertEqual(result["unrated_count"], 12)
+        self.assertEqual(len(result["unrated_hospitals"]), 12)
+
+        for hospital in result["unrated_hospitals"]:
+            self.assertIn(hospital["rating_footnote"], ["5", "16", "19"])
+
 if __name__ == "__main__":
     unittest.main()
