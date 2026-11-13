@@ -45,6 +45,48 @@ def get_five_star_hospitals():
     }
 
 
+@app.get("/api/hospitals/maine/heart-failure-readmissions")
+def get_heart_failure_readmissions():
+    with get_connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cursor:
+            cursor.execute("""
+                SELECT r.facility_id, r.facility_name, h.city, r.state,
+                       r.excess_readmission_ratio::float AS excess_readmission_ratio,
+                       r.predicted_readmission_rate::float AS predicted_readmission_rate,
+                       r.expected_readmission_rate::float AS expected_readmission_rate,
+                       r.number_of_discharges,
+                       r.excess_readmission_ratio < 1 AS better_than_expected,
+                       r.start_date, r.end_date
+                FROM heart_failure_readmissions r
+                LEFT JOIN hospitals h ON h.facility_id = r.facility_id
+                WHERE r.state = 'ME' AND r.excess_readmission_ratio IS NOT NULL
+                ORDER BY r.excess_readmission_ratio, r.facility_name
+            """)
+
+            hospitals = cursor.fetchall()
+
+            cursor.execute("""
+                SELECT h.facility_id, h.facility_name, h.city, h.hospital_type
+                FROM hospitals h
+                LEFT JOIN heart_failure_readmissions r
+                       ON r.facility_id = h.facility_id
+                WHERE h.state = 'ME' AND r.excess_readmission_ratio IS NULL
+                ORDER BY h.hospital_type, h.facility_name
+            """)
+
+            not_included = cursor.fetchall()
+
+    return {
+        "count": len(hospitals),
+        "better_than_expected_count": sum(
+            1 for hospital in hospitals if hospital["better_than_expected"]
+        ),
+        "hospitals": hospitals,
+        "not_included_count": len(not_included),
+        "not_included_hospitals": not_included
+    }
+
+
 @app.get("/api/hospitals/locations")
 def get_hospital_locations(state: str = "ME"):
     state = state.strip().upper()

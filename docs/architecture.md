@@ -8,7 +8,7 @@ Our project uses CMS hospital data. S1 focuses on Maine hospital ratings, while 
 | Story | Dataset | Key Columns | Feasibility |
 |---|---|---|---|
 | S1: Hospital Ratings | Hospital_General_Information.csv | State, Hospital overall rating, Footnote | Feasible |
-| S2: Heart Failure Readmissions | FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv | State, Predicted Readmission Rate, Expected Readmission Rate, Excess Readmission Ratio | Partial |
+| S2: Heart Failure Readmissions | FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv | Facility ID, State, Measure Name (`READM-30-HF-HRRP`), Excess Readmission Ratio, Predicted Readmission Rate, Expected Readmission Rate | Partial |
 | S3: Knee Replacement Complications | Complications_and_Deaths-Hospital.csv | State, Measure ID, Score | Partial |
 | S4: Emergency Wait Times | Timely_and_Effective_Care-Hospital.csv | City/Town, Measure ID, Score | Partial |
 | S5: AI Questions | Multiple CMS datasets | State, Measure ID, Score | Partial |
@@ -17,7 +17,7 @@ Our project uses CMS hospital data. S1 focuses on Maine hospital ratings, while 
 ### Data Limitations
 
 - S1: Some hospitals do not have ratings. The current page only shows Maine hospitals with a 5-star rating.
-- S2: Not every hospital has heart failure readmission data.
+- S2: Only 13 of Maine's 36 hospitals have heart failure readmission data. All 13 are Acute Care Hospitals. The other 23 (18 Critical Access, 4 Psychiatric, 1 VA) are not part of the Hospital Readmissions Reduction Program. The page lists them with this reason. A ratio below 1 means fewer readmissions than expected (10 of 13 Maine hospitals).
 - S3: The complication measure combines hip and knee replacements.
 - S4: The data shows historical visit durations, not live ER wait times.
 - S5: AI answers questions using available CMS data. It does not guess when data is missing.
@@ -39,6 +39,8 @@ Our project uses CMS hospital data. S1 focuses on Maine hospital ratings, while 
 Data source: CMS Hospital General Information.
 
 CSV downloaded: November 12, 2026. Official CMS release date not verified.
+
+S2 data: CMS Hospital Readmissions Reduction Program (dataset 9n3s-kdb3), FY 2026 file, last modified by CMS on January 26, 2026, downloaded November 12, 2026. Performance period: July 1, 2021 – June 30, 2024. Loaded with `python -m backend.load_readmissions` into table `heart_failure_readmissions` (heart failure rows only).
 
 Current database: 5,435 hospitals across 56 states and territories.
 
@@ -132,3 +134,11 @@ I plan to implement two stories:
 
 Both stories use the Hospital General Information dataset and share the PostgreSQL database, FastAPI backend, and React UI components.
 
+**Sophia**
+
+- S2: Heart Failure Readmissions
+  - Loader: `backend/load_readmissions.py`
+  - API: `GET /api/hospitals/maine/heart-failure-readmissions`
+  - UI: `frontend/src/HeartFailureReadmissions.jsx`
+  - Test: `backend/tests/test_s2.py`
+  - Reuses the `hospitals` table from S1 (joined on `facility_id` for city and hospital type).
