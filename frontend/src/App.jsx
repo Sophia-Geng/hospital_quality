@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import HeartFailureReadmissions from './HeartFailureReadmissions'
 
 function App() {
   const [page, setPage] = useState('ratings')
@@ -23,6 +24,10 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (page === 'readmissions') {
+      return
+    }
+
     setLoading(true)
     setError('')
 
@@ -53,11 +58,18 @@ function App() {
         <button onClick={() => setPage('ratings')}>
           S1 Hospital Ratings
         </button>
+        <button onClick={() => setPage('readmissions')}>
+          S2 Heart Failure Readmissions
+        </button>
         <button onClick={() => setPage('locations')}>
           S6 Hospital Locations
         </button>
       </nav>
 
+      {page === 'readmissions' ? (
+        <HeartFailureReadmissions />
+      ) : (
+      <>
       {page === 'ratings' ? (
         <>
           <h2>S1: Maine Five-Star Hospitals</h2>
@@ -159,6 +171,8 @@ function App() {
             </>
           )}
         </>
+      )}
+      </>
       )}
     </main>
   )

@@ -5,18 +5,20 @@ This project is a hospital information website using CMS data.
 It includes two user stories:
 
 - S1: Show five-star hospitals in Maine and explain why some Maine hospitals do not have ratings.
+- S2: Show Maine hospitals ordered best to worst on heart-failure readmissions, with better-than-expected ones marked.
 - S6: Show hospital locations by state.
 
 ## Tech Stack
 - Frontend: React and Vite
 - Backend: Python and FastAPI
 - Database: PostgreSQL
-- Data source: CMS Hospital General Information
+- Data sources: CMS Hospital General Information, CMS Hospital Readmissions Reduction Program (FY 2026)
 
 ## Project Structure
 - `frontend/`: React application
 - `backend/main.py`: API endpoints
 - `backend/database.py`: PostgreSQL connection
+- `backend/load_readmissions.py`: Loads S2 heart-failure readmission data (`python -m backend.load_readmissions`)
 - `backend/tests/`: Backend tests
 - `data/`: Original and cleaned CMS datasets
 - `docs/architecture.md`: System design and story planning
