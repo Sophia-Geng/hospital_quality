@@ -122,6 +122,11 @@ We compare the AI answers with SQL query results. We also need a question that t
 - SQL verification
 - AI architecture
 
+**Minggeng (Sophia) Xie**
+- S2 owner: heart failure readmissions (data, SQL, API, UI, tests)
+- Readmissions data loading
+- SQL verification for S2
+
 
 ### v0.2 Implementation Plan
 
@@ -134,7 +139,7 @@ I plan to implement two stories:
 
 Both stories use the Hospital General Information dataset and share the PostgreSQL database, FastAPI backend, and React UI components.
 
-**Sophia**
+**Minggeng (Sophia) Xie**
 
 - S2: Heart Failure Readmissions
   - Loader: `backend/load_readmissions.py`
