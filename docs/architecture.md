@@ -113,6 +113,32 @@ These questions test the AI feature against SQL results.
 
 We compare the AI answers with SQL query results. We also need a question that the dataset cannot answer, to test whether the system refuses to guess.
 
+### HW10 SQL Verification
+
+I ran the Golden Questions against the Neon PostgreSQL database on November 19, 2026.
+
+| ID | Actual Answer | Result |
+|---|---|---|
+| Q1 | 36 hospitals | Pass |
+| Q2 | Northern Light Eastern Maine Medical Center | Pass |
+| Q3 | 9 hospitals | Pass |
+| Q4 | 3.21 (rated hospitals only) | Pass |
+| Q5 | Northern Light Eastern Maine Medical Center (0.8002) | Pass |
+| Q6 | Not available in the current database | Not tested |
+| Q7 | Not available in the current database | Not tested |
+| Q8 | Cannot be answered using historical CMS data | Not answerable |
+
+Q1–Q5 matched the expected answers.
+
+The current database contains only the `hospitals` and
+`heart_failure_readmissions` tables. Q6 and Q7 need the
+complications and emergency care datasets, which have not
+been loaded yet.
+
+Q8 asks about tomorrow's ER wait time. The CMS data only
+contains historical results, so it cannot answer this question.
+
+
 ## 6. Team Roles
 
 **Shuhan (Livia) Bai**
@@ -147,3 +173,33 @@ Both stories use the Hospital General Information dataset and share the PostgreS
   - UI: `frontend/src/HeartFailureReadmissions.jsx`
   - Test: `backend/tests/test_s2.py`
   - Reuses the `hospitals` table from S1 (joined on `facility_id` for city and hospital type).
+
+
+## Reporting Story (HW10)
+
+### S7 – Heart Failure Readmissions Report
+
+**User Story**
+
+As a user, I want to download a CSV file of heart failure readmission data for Maine hospitals so that I can compare the results more easily.
+
+**Done when:**
+- Users can download the report as a CSV file.
+- The file includes hospital names, predicted readmission rates, expected readmission rates, and excess readmission ratios.
+- The data matches the results shown in S2.
+
+**Data:**
+- Dataset: CMS FY 2026 Hospital Readmissions Reduction Program.
+- Columns: Facility Name, Predicted Readmission Rate, Expected Readmission Rate, Excess Readmission Ratio.
+- Hospital names are matched using facility IDs.
+
+**Output:** A downloadable CSV file.
+
+**Where:** The backend creates the CSV file, and users download it from the website.
+
+**Tools:** Python's built-in `csv` library and FastAPI's `StreamingResponse`. They are enough for a simple CSV download, so we don't need another library.
+
+**Status:** Planned for HW11. Not built yet.
+
+
+
