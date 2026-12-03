@@ -54,6 +54,19 @@ function HeartFailureReadmissions() {
             than expected){period && `. Data period: ${period}`}
           </p>
 
+          <p>
+            <a
+              href="/api/hospitals/maine/heart-failure-readmissions/export"
+              download
+            >
+              Download CSV
+            </a>
+          </p>
+
+          {data.count === 0 && (
+            <p>No heart failure readmission data available.</p>
+          )}
+
           <table>
             <thead>
               <tr>
@@ -72,9 +85,19 @@ function HeartFailureReadmissions() {
                   <td>{index + 1}</td>
                   <td>{hospital.facility_name}</td>
                   <td>{hospital.city}</td>
-                  <td>{hospital.excess_readmission_ratio.toFixed(4)}</td>
-                  <td>{hospital.predicted_readmission_rate.toFixed(2)}%</td>
-                  <td>{hospital.expected_readmission_rate.toFixed(2)}%</td>
+                  <td>
+                    {hospital.excess_readmission_ratio?.toFixed(4) ?? 'N/A'}
+                  </td>
+                  <td>
+                    {hospital.predicted_readmission_rate == null
+                      ? 'N/A'
+                      : `${hospital.predicted_readmission_rate.toFixed(2)}%`}
+                  </td>
+                  <td>
+                    {hospital.expected_readmission_rate == null
+                      ? 'N/A'
+                      : `${hospital.expected_readmission_rate.toFixed(2)}%`}
+                  </td>
                   <td>{hospital.better_than_expected ? '✅ Yes' : 'No'}</td>
                 </tr>
               ))}

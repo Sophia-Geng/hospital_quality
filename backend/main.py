@@ -1,4 +1,8 @@
+import csv
+import io
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
 from psycopg.rows import dict_row
 from backend.database import get_connection
 
@@ -133,3 +137,37 @@ def get_states():
         "count": len(states),
         "states": states
     }
+
+@app.get("/api/hospitals/maine/heart-failure-readmissions/export")
+def export_heart_failure_readmissions():
+    data = get_heart_failure_readmissions()
+    hospitals = data["hospitals"]
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow([
+        "Facility Name",
+        "Predicted Readmission Rate",
+        "Expected Readmission Rate",
+        "Excess Readmission Ratio"
+    ])
+
+    for hospital in hospitals:
+        writer.writerow([
+            hospital["facility_name"],
+            hospital["predicted_readmission_rate"],
+            hospital["expected_readmission_rate"],
+            hospital["excess_readmission_ratio"]
+        ])
+
+    output.seek(0)
+
+    return StreamingResponse(
+        iter([output.getvalue()]),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition":
+                "attachment; filename=maine_heart_failure_readmissions.csv"
+        }
+    )

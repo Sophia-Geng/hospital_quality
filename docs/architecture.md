@@ -175,7 +175,7 @@ Both stories use the Hospital General Information dataset and share the PostgreS
   - Reuses the `hospitals` table from S1 (joined on `facility_id` for city and hospital type).
 
 
-## Reporting Story (HW10)
+## Reporting Story (HW10 & HW11)
 
 ### S7 – Heart Failure Readmissions Report
 
@@ -195,11 +195,22 @@ As a user, I want to download a CSV file of heart failure readmission data for M
 
 **Output:** A downloadable CSV file.
 
-**Where:** The backend creates the CSV file, and users download it from the website.
+**Where:** The backend creates the CSV file, and users download it from the S2 page.
 
-**Tools:** Python's built-in `csv` library and FastAPI's `StreamingResponse`. They are enough for a simple CSV download, so we don't need another library.
+**Tools:** Python's built-in `csv` library and FastAPI's `StreamingResponse`.
 
-**Status:** Planned for HW11. Not built yet.
+**Implementation:**
+- API: `GET /api/hospitals/maine/heart-failure-readmissions/export`
+- Backend: `backend/main.py`
+- UI: `frontend/src/HeartFailureReadmissions.jsx`
+- Tests: `backend/tests/test_s7.py`
+- Reuses the existing S2 query so the report uses the same data as the S2 page.
 
+**Reliability:**
+- If no data is available, the CSV contains only the column headers.
+- Missing values are left blank in the CSV and displayed as N/A on the website.
+- Three automated tests cover CSV content, empty data, and missing values. All three tests passed.
 
+**Status:** Implemented in HW11. The CSV API and S2 page were tested locally. Deployment verification is pending.
 
+The implementation follows the original HW10 plan. No major architecture changes were needed.
