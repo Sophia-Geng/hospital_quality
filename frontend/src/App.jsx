@@ -1,8 +1,56 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import Login from './Login'
 import HeartFailureReadmissions from './HeartFailureReadmissions'
 
 function App() {
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    fetch('/api/me')
+      .then(response => response.ok ? response.json() : null)
+      .then(data => setUser(data))
+      .catch(() => setUser(null))
+      .finally(() => setChecking(false))
+  }, [])
+
+  async function handleLogout() {
+    setError('')
+
+    try {
+      const response = await fetch('/api/logout', {
+        method: 'POST'
+      })
+
+      if (!response.ok) {
+        throw new Error('Logout failed')
+      }
+
+      setUser(null)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  if (checking) {
+    return <p>Loading...</p>
+  }
+
+  if (!user) {
+    return <Login onLogin={setUser} />
+  }
+
+  return (
+    <>
+      {error && <p>{error}</p>}
+      <Dashboard user={user} onLogout={handleLogout} />
+    </>
+  )
+}
+
+function Dashboard({ user, onLogout }) {
   const [page, setPage] = useState('ratings')
   const [state, setState] = useState('ME')
   const [states, setStates] = useState([])
@@ -53,6 +101,9 @@ function App() {
   return (
     <main>
       <h1>Hospital Quality Dashboard</h1>
+
+      <p>Welcome, {user.username}</p>
+      <button onClick={onLogout}>Logout</button>
 
       <nav>
         <button onClick={() => setPage('ratings')}>
