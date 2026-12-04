@@ -1,12 +1,80 @@
 import csv
 import io
+import os
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response, Depends
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 from psycopg.rows import dict_row
+
 from backend.database import get_connection
+from backend.auth import (
+    verify_password,
+    create_session,
+    get_current_user,
+    delete_session
+)
 
 app = FastAPI()
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/api/login")
+def login(data: LoginRequest, response: Response):
+    with get_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, username, password_hash, salt, role
+                FROM users
+                WHERE username = %s
+            """, (data.username,))
+
+            user = cursor.fetchone()
+
+    if user is None or not verify_password(
+        data.password, user[3], user[2]
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid username or password"
+        )
+
+    token = create_session(user[0])
+
+    response.set_cookie(
+        key="session",
+        value=token,
+        httponly=True,
+        secure=bool(os.getenv("VERCEL")),
+        samesite="lax",
+        max_age=86400
+    )
+
+    return {
+        "username": user[1],
+        "role": user[4]
+    }
+
+
+@app.get("/api/me")
+def current_user(request: Request):
+    return get_current_user(request)
+
+
+@app.post("/api/logout")
+def logout(request: Request, response: Response):
+    token = request.cookies.get("session")
+
+    if token:
+        delete_session(token)
+
+    response.delete_cookie("session")
+
+    return {"message": "Logged out successfully"}
 
 
 @app.get("/")
@@ -19,7 +87,10 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/api/hospitals/maine/five-star")
+@app.get(
+    "/api/hospitals/maine/five-star",
+    dependencies=[Depends(get_current_user)]
+)
 def get_five_star_hospitals():
     with get_connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -49,7 +120,10 @@ def get_five_star_hospitals():
     }
 
 
-@app.get("/api/hospitals/maine/heart-failure-readmissions")
+@app.get(
+    "/api/hospitals/maine/heart-failure-readmissions",
+    dependencies=[Depends(get_current_user)]
+)
 def get_heart_failure_readmissions():
     with get_connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -91,7 +165,10 @@ def get_heart_failure_readmissions():
     }
 
 
-@app.get("/api/hospitals/locations")
+@app.get(
+    "/api/hospitals/locations",
+    dependencies=[Depends(get_current_user)]
+)
 def get_hospital_locations(state: str = "ME"):
     state = state.strip().upper()
 
@@ -120,7 +197,10 @@ def get_hospital_locations(state: str = "ME"):
     }
 
 
-@app.get("/api/states")
+@app.get(
+    "/api/states",
+    dependencies=[Depends(get_current_user)]
+)
 def get_states():
     with get_connection() as conn:
         with conn.cursor(row_factory=dict_row) as cursor:
@@ -138,7 +218,11 @@ def get_states():
         "states": states
     }
 
-@app.get("/api/hospitals/maine/heart-failure-readmissions/export")
+
+@app.get(
+    "/api/hospitals/maine/heart-failure-readmissions/export",
+    dependencies=[Depends(get_current_user)]
+)
 def export_heart_failure_readmissions():
     data = get_heart_failure_readmissions()
     hospitals = data["hospitals"]
