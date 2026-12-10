@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from psycopg.rows import dict_row
 
 from backend.database import get_connection
+from backend import s5
 from backend.auth import (
     verify_password,
     create_session,
@@ -16,6 +17,10 @@ from backend.auth import (
 )
 
 app = FastAPI()
+
+
+class AskRequest(BaseModel):
+    question: str
 
 
 class LoginRequest(BaseModel):
@@ -255,3 +260,29 @@ def export_heart_failure_readmissions():
                 "attachment; filename=maine_heart_failure_readmissions.csv"
         }
     )
+
+
+@app.post("/api/ask", dependencies=[Depends(get_current_user)])
+def ask_question(data: AskRequest):
+    question = data.question.strip()
+
+    if not question:
+        raise HTTPException(status_code=400, detail="Please enter a question")
+    if len(question) > 500:
+        raise HTTPException(
+            status_code=400,
+            detail="Please keep your question under 500 characters"
+        )
+
+    try:
+        return s5.answer_question(question)
+    except s5.AskNotConfiguredError:
+        raise HTTPException(
+            status_code=503,
+            detail="The question service is not set up yet"
+        )
+    except s5.AIServiceError:
+        raise HTTPException(
+            status_code=502,
+            detail="The AI service is not responding. Please try again later."
+        )

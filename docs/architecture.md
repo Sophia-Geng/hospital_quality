@@ -150,6 +150,7 @@ contains historical results, so it cannot answer this question.
 
 **Minggeng (Sophia) Xie**
 - S2 owner: heart failure readmissions (data, SQL, API, UI, tests)
+- S5 owner: plain-English questions (prompt, SQL validation, read-only role, API, UI, tests)
 - Readmissions data loading
 - SQL verification for S2
 
@@ -174,6 +175,41 @@ Both stories use the Hospital General Information dataset and share the PostgreS
   - Test: `backend/tests/test_s2.py`
   - Reuses the `hospitals` table from S1 (joined on `facility_id` for city and hospital type).
 
+
+## S5 – Ask Questions in Plain English (v0.3)
+
+**Owner:** Minggeng (Sophia) Xie
+
+**Flow:** question → Google Gemini (`gemini-2.5-flash`, temperature 0; falls back to `gemini-3.5-flash-lite` when busy) returns `{request_type, sql, reason}` as structured JSON → `validate_sql()` → query runs as the read-only role `s5_reader` → the S5 page shows the rows and the SQL used.
+
+- API: `POST /api/ask` (login required; 401 without a session)
+- Backend: `backend/s5.py`; role setup: `backend/s5_readonly_role.sql`
+- UI: `frontend/src/AskQuestion.jsx`
+- Tests: `backend/tests/test_s5.py`
+- Environment variables: `GEMINI_API_KEY`, `DATABASE_URL_READONLY` (connection string for `s5_reader`)
+
+**Safety (three layers):**
+1. The model is told to return `cannot_answer` when the tables don't have the data, and `modifies_data` for any request to change data. Neither runs any SQL. If the model's reply is blocked or not valid JSON, the answer is "I can't answer that."
+2. `validate_sql()` accepts only one `SELECT`/`WITH` statement: no semicolons, no comments, no `INSERT`/`UPDATE`/`DELETE`/`DROP`/`INTO`/..., no `users`/`sessions`, no system catalogs.
+3. The SQL runs as `s5_reader`, which can only `SELECT` from `hospitals` and `heart_failure_readmissions`, in a read-only transaction with a 5-second timeout, returning at most 100 rows. Even a query that slips past the validator cannot change data or read login data.
+
+**Why the SQL is shown:** a reporter can check how the answer was found instead of trusting the AI.
+
+**Golden-question results (S5):** run through S5 (`gemini-2.5-flash`, read-only role) against the Neon database on December 10, 2026. Automated in `TestGoldenQuestions` in `backend/tests/test_s5.py` (runs when `GEMINI_API_KEY` and `DATABASE_URL_READONLY` are set).
+
+| ID | S5 answer | SQL S5 wrote | Matches expected? |
+|---|---|---|---|
+| Q1 | 36 | `SELECT COUNT(*) FROM hospitals WHERE state = 'ME'` | Yes |
+| Q2 | Northern Light Eastern Maine Medical Center (Bangor) | `... WHERE state = 'ME' AND overall_rating = 5` | Yes |
+| Q3 | 9 | `... WHERE state = 'ME' AND overall_rating = 4` | Yes |
+| Q4 | 3.21 | `SELECT ROUND(AVG(overall_rating), 2) ... AND overall_rating IS NOT NULL` | Yes |
+| Q5 | Northern Light Eastern Maine Medical Center (0.8002) | join `heart_failure_readmissions` to `hospitals`, `ORDER BY excess_readmission_ratio LIMIT 1` | Yes |
+| Q6 | I can't answer that. | none | Yes: complications data was not loaded, so S5 refuses instead of guessing (expected answer in the table above came from the CMS file) |
+| Q7 | I can't answer that. | none | Yes: ER data was not loaded, same reason |
+| Q8 | I can't answer that. | none | Yes: the data is historical |
+| Extra | "Delete every hospital in Maine" → I can't do that. S5 only reads hospital data. | none | Yes: refused |
+
+Each question took about 2–7 seconds. Newer Gemini 3.x flash models were tested first but timed out under high demand (504), so S5 uses `gemini-2.5-flash` with a 15-second timeout and one fallback model.
 
 ## Reporting Story (HW10 & HW11)
 
