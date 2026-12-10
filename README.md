@@ -57,6 +57,13 @@ python -m pip install -r backend/requirements.txt
 
 Set the `DATABASE_URL` environment variable to a valid PostgreSQL connection string.
 
+For S5 (Ask a Question), also set:
+
+- `GEMINI_API_KEY`: a Google Gemini API key (from Google AI Studio). Optional: `GEMINI_MODEL` to use one specific model (default: `gemini-2.5-flash`, then `gemini-3.5-flash-lite` if it is busy).
+- `DATABASE_URL_READONLY`: a connection string for the read-only role `s5_reader`. Create the role once with `backend/s5_readonly_role.sql` (replace the password first).
+
+Without these two, the rest of the site works and S5 shows "The question service is not set up yet".
+
 ### 5. Start the backend
 
 ```bash

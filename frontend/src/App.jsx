@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import Login from './Login'
 import HeartFailureReadmissions from './HeartFailureReadmissions'
+import AskQuestion from './AskQuestion'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -72,7 +73,7 @@ function Dashboard({ user, onLogout }) {
   }, [])
 
   useEffect(() => {
-    if (page === 'readmissions') {
+    if (page === 'readmissions' || page === 'ask') {
       return
     }
 
@@ -115,9 +116,14 @@ function Dashboard({ user, onLogout }) {
         <button onClick={() => setPage('locations')}>
           S6 Hospital Locations
         </button>
+        <button onClick={() => setPage('ask')}>
+          S5 Ask a Question
+        </button>
       </nav>
 
-      {page === 'readmissions' ? (
+      {page === 'ask' ? (
+        <AskQuestion />
+      ) : page === 'readmissions' ? (
         <HeartFailureReadmissions />
       ) : (
       <>
