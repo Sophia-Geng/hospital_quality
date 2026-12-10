@@ -4,14 +4,29 @@ import unittest
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from backend.auth import get_current_user
 from backend.main import app
 
 
 class TestS7(unittest.TestCase):
 
     def setUp(self):
+        # The export is behind login: act as a logged-in user.
+        app.dependency_overrides[get_current_user] = lambda: {
+            "id": 1, "username": "test", "role": "user"
+        }
         self.client = TestClient(app)
         self.url = "/api/hospitals/maine/heart-failure-readmissions/export"
+
+    def tearDown(self):
+        app.dependency_overrides.clear()
+
+    def test_requires_login(self):
+        app.dependency_overrides.clear()
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(401, response.status_code)
 
     @patch("backend.main.get_heart_failure_readmissions")
     def test_csv_content(self, mock_data):
