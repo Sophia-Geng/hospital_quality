@@ -1,26 +1,33 @@
+# Hospital Quality Dashboard
+
+**Live Website:** https://hospital-quality-deploy-n3v5.vercel.app
+
+**API Docs:** https://hospital-quality-deploy-n3v5.vercel.app/api/docs
+
+**Team Repository:** https://github.com/nuwebdev/fall-2026-project-group-7
+
+**Deployment Repository:** https://github.com/Sophia-Geng/hospital_quality
+
 ## Project Overview
 
 This project uses CMS hospital data to help users explore hospital quality in Maine.
 
 - **S1 – Hospital Ratings:** Find hospitals in Maine based on their overall ratings.
-- **S2 – Heart Failure Readmissions:** Compare predicted and expected heart failure readmission rates.
+- **S2 – Heart Failure Readmissions:** Compare predicted and expected heart failure readmission rates, and download them as a CSV report (S7).
+- **S5 – Ask a Question:** Ask about hospital ratings and readmissions in plain English.
 - **S6 – Hospital Locations:** Explore hospital location information.
 
-# Hospital Quality Dashboard
-
-**Live Website:** https://hospital-quality-deploy-n3v5.vercel.app
-
-**Team Repository:** https://github.com/nuwebdev/fall-2026-project-group-7
-
-**Deployment Repository:** https://github.com/LiviaBai/hospital-quality-deploy
+All data pages require login.
 
 ## Deployment Intro
 
 The application is deployed on Vercel, with PostgreSQL hosted on Neon.
 
-Since connecting Vercel directly to the organization repository requires organization approval (request sent days ago but no response), I use a separate deployment repository under my personal GitHub account.
+Connecting Vercel directly to the team repository needs approval from the `nuwebdev` GitHub organization, which we requested but have not received. So Vercel deploys from a deployment repository, `Sophia-Geng/hospital_quality`, that holds a copy of the team's `main` branch. (Until December 10 it deployed from `LiviaBai/hospital-quality-deploy`, which stopped receiving updates.)
 
-The deployment repository contains code synchronized from the team's main branch. The team repository remains the main source of truth for development.
+The team repository is the source of truth: every change goes through a reviewed PR to the team's `main`, and only then is `main` pushed to the deployment repository. The `v0.3` tag in the team repository marks the deployed code.
+
+Environment variables on Vercel: `DATABASE_URL`, `GEMINI_API_KEY`, `DATABASE_URL_READONLY` (see "Configure the database" below).
 
 ## Technology Stack
 
