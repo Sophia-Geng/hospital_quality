@@ -16,7 +16,14 @@ from backend.auth import (
     delete_session
 )
 
-app = FastAPI()
+# Docs live under /api so Vercel routes them to FastAPI (vercel.json sends
+# every other path to the React app).
+app = FastAPI(
+    title="Hospital Quality Dashboard API",
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
 
 
 class AskRequest(BaseModel):
